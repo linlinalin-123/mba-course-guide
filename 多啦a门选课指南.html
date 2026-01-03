@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>选课多啦A梦 🐱‍🏍 - 中山大学MBA选课智能体</title>
+    <style>
+        /* 基础样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Georgia", "Times New Roman", serif;
+            background-color: #ffffff;
+            color: #1d1d1f;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .container {
+            background-color: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.06);
+            padding: 40px;
+            margin-bottom: 30px;
+            border: 1px solid #f0f0f0;
+        }
+        /* 标题样式 */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 2.8rem;
+            color: #1d1d1f;
+            font-weight: 600;
+        }
+        .doraemon {
+            font-size: 2.5rem;
+        }
+        .subtitle {
+            text-align: center;
+            color: #6e6e73;
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            font-style: italic;
+        }
+        /* 搜索栏样式 */
+        .search-container {
+            position: relative;
+            margin-bottom: 45px;
+        }
+        #search-input {
+            width: 100%;
+            padding: 20px 24px;
+            border-radius: 16px;
+            border: 2px solid #ffcc00;
+            background-color: #fafafa;
+            font-size: 1.2rem;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        #search-input:focus {
+            border-color: #ffb800;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(255,204,0,0.1);
+        }
+        #search-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: #ffcc00;
+            color: #1d1d1f;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-size: 1.1rem;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        #search-btn:hover {
+            background-color: #ffb800;
+            transform: translateY(-50%) scale(1.03);
+        }
+        /* 标签样式 */
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+        .tag {
+            background-color: #f5f5f5;
+            color: #1d1d1f;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid #e0e0e0;
+        }
+        .tag:hover {
+            background-color: #f0f0f0;
+            transform: translateY(-2px);
+        }
+        .tag.active {
+            background-color: #ffcc00;
+            color: #1d1d1f;
+            border-color: #ffcc00;
+            font-weight: 600;
+        }
+        /* 排行榜样式 */
+        .ranking-section {
+            margin-bottom: 60px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .ranking-section:last-child {
+            border-bottom: none;
+            margin-bottom: 30px;
+        }
+        .ranking-title {
+            font-size: 2rem;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #1d1d1f;
+            padding-left: 10px;
+            border-left: 5px solid #ffcc00;
+        }
+        .ranking-title emoji {
+            font-size: 1.6em;
+        }
+        .ranking-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .ranking-item {
+            background-color: #fafafa;
+            border-radius: 16px;
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            transition: all 0.3s ease;
+            border: 1px solid #f5f5f5;
+        }
+        .ranking-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            border-color: #ffcc00;
+        }
+        .rank-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ffcc00;
+            width: 40px;
+            height: 40px;
+            background-color: #1d1d1f;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .course-info {
+            flex: 1;
+        }
+        .course-name {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #1d1d1f;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .course-teacher {
+            color: #6e6e73;
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            font-style: italic;
+        }
+        .course-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            font-size: 0.95rem;
+        }
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background-color: #ffffff;
+            padding: 6px 12px;
+            border-radius: 15px;
+            border: 1px solid #f0f0f0;
+        }
+        .meta-item emoji {
+            font-size: 1.2em;
+        }
+        /* 响应式样式 */
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+            .container {
+                padding: 25px;
+            }
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            .ranking-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+                padding: 20px;
+            }
+            .rank-number {
+                align-self: flex-start;
+            }
+            .course-meta {
+                gap: 10px;
+            }
+            .ranking-title {
+                font-size: 1.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <span class="doraemon">🐱‍🏍</span>
+            <h1>选课多啦A梦</h1>
+        </div>
+        <p class="subtitle">中山大学MBA选修课智能参谋 | 轻松选到心仪课程</p>
+
+        <!-- 搜索栏 -->
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="搜索课程名、导师、考试方式、作业要求...">
+            <button id="search-btn">搜索</button>
+        </div>
+
+        <!-- 热门标签 -->
+        <div class="tags">
+            <div class="tag active">全部课程</div>
+            <div class="tag">无考试</div>
+            <div class="tag">开卷考试</div>
+            <div class="tag">课末论文</div>
+            <div class="tag">小组作业少</div>
+            <div class="tag">给分高</div>
+            <div class="tag">金融类</div>
+            <div class="tag">营销类</div>
+            <div class="tag">管理类</div>
+            <div class="tag">创业类</div>
+            <div class="tag">技术类</div>
+        </div>
+
+        <!-- 课程热度排行榜 -->
+        <div class="ranking-section">
+            <h2 class="ranking-title">🔥 课程热度排行榜</h2>
+            <div class="ranking-list">
+                <div class="ranking-item">
+                    <div class="rank-number">1</div>
+                    <div class="course-info">
+                        <div class="course-name">幸福心理学 <span style="color:#ffcc00;">🔥</span></div>
+                        <div class="course-teacher">王永丽</div>
+                        <div class="course-meta">
+                            <div class="meta-item">😉 人气：超火</div>
+                            <div class="meta-item">📝 作业：记录幸福小事</div>
+                            <div class="meta-item">✅ 考试：无</div>
+                            <div class="meta-item">🌟 评价：授课风趣，有彩蛋福利</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ranking-item">
+                    <div class="rank-number">2</div>
+                    <div class="course-info">
+                        <div class="course-name">公司治理与激励机制 <span style="color:#ffcc00;">🔥</span></div>
+                        <div class="course-teacher">郑国坚</div>
+                        <div class="course-meta">
+                            <div class="meta-item">😉 人气：超火</div>
+                            <div class="meta-item">📝 作业：1次小组case report</div>
+                            <div class="meta-item">✅ 考试：无</div>
+                            <div class="meta-item">🌟 评价：170点选课门槛，座无虚席</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ranking-item">
+                    <div class="rank-number">3</div>
+                    <div class="course-info">
+                        <div class="course-name">财富管理 <span style="color:#ffcc00;">🔥</span></div>
+                        <div class="course-teacher">陈玉罡</div>
+                        <div class="course-meta">
+                            <div class="meta-item">😉 人气：火爆</div>
+                            <div class="meta-item">📝 作业：难度适中</div>
+                            <div class="meta-item">✅ 考试：无</div>
+                            <div class="meta-item">🌟 评价：实用性强，难度适中</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ranking-item">
+                    <div class="rank-number">4</div>
+                    <div class="course-info">
+                        <div class="course-name">新创企业成长战略 <span style="color:#ffcc00;">🔥</span></div>
+                        <div class="course-teacher">任荣伟</div>
+                        <div class="course-meta">
+                            <div class="meta-item">😉 人气：火爆</div>
+                            <div class="meta-item">📝 作业：无</div>
+                            <div class="meta-item">✅ 考试：闭卷</div>
+                            <div class="meta-item">🌟 评价：创业同学必选</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ranking-item">
+                    <div class="rank-number">5</div>
+                    <div class="course-info">
+                        <div class="course-name">宏观经济分析 <span style="color:#ffcc00;">🔥</span></div>
+                        <div class="course-teacher">彭方平</div>
+                        <div class="course-meta">
+                            <div class="meta-item">😉 人气：爆满</div>
+                            <div class="meta-item">📝 作业：1000字个人文章</div>
+                            <div class="meta-item">✅ 考试：无</div>
+                            <div class="meta-item">🌟 评价：富有激情，作业难度低</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ranking-item">
+                    <div class="rank-number">6</div>
+                    <div class="course-info">
+                        <div class="course-name">财务报表分析 <span style="color:#ffcc00;">🔥</span></div>
+                        <div class="course-teacher">曹春方</div>
+                        <div class="course-meta">
+                            <div class="meta-item">😉 人气：火爆</div>
+                            <div class="meta-item">📝 作业：可水</div>
+                            <div class="meta-item">✅ 考试：无</div>
+                            <div class="meta-item">🌟 评价：给分高，案例丰富</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ranking-item">
+                    <div class="rank-number">7</div>
+                    <div class="course-info">
+                        <div class="course-name">商业模式创新 <span style="color:#ffcc00;">✨</span></div>
+                        <div class="course-teacher">刘衡</div>
+                        <div class="course-meta">
+                            <div class="meta-item">😉 人气：选满</div>
+                            <div class="meta-item">📝 作业：个人报告</div>
+                            <div class="meta-item">✅ 考试：无</div>
+                            <div class="meta-item">🌟 评价：授课幽默，旁听课座无虚席</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 导师评价排行榜 -->
+        <div class="ranking-section">
+            <h2 class="ranking-title">🏆 课程导师评价排行榜</h2>
+            <div class="ranking-list">
+                <div class="ranking-item">
+                    <div class="rank-number">1</div>
+                    <div class="course-info">
+                        <div class="course-name">财务报表分析 / 企业风险管理</div>
+                        <div class="course-teacher">曹春方</div>
+                        <div class="course-meta">
+                            <div class="meta-item">⭐ 评分：9.8/10</div>
+                            <div class="meta-item">📚 特色：案例教学，理论+实务</div>
+                            <div class="meta-item">✅ 考试：无（企业风险管理）</div>
+                            <div class="meta-item">🌟 评价：宝藏课程，给分友好，省示范课程</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ranking-item">
+                    <div class="rank-number">2</div>
+                    <div class="course-info">
+                        <div class="course-name">幸福心理学</div>
+                        <div class="course-teacher">王永丽</div>
+                        <div class="course-meta">
+                            <div class="meta-item">⭐ 评分：9.7/10</div>
+                            <div class="meta-item">📚 特色：体验式教学，干货多</div>
+                            <div class="meta-item">✅ 考试：无</div>
+                            <div class="meta-item">🌟 评价：讲课风趣，结合实例，有彩蛋福利</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ranking-item">
+                    <div class="rank-number">3</div>
+                    <div class="course-info">
+                        <div class="course-name">公司治理与激励机制</div>
+                        <div class="course-teacher">郑国坚</div>
+                        <div class="course-meta">
+                            <div class="meta-item">⭐ 评分：9.6/10</div>
+                            <div class="meta-item">📚 特色：学术+实务兼具</div>
+                            <div class="meta-item">✅ 考试：无</div>
+                            <div class="meta-item">🌟 评价：讲课精彩，案例有趣，2022年度CFO心目中最敬重导师</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ranking-item">
+                    <div class="rank-number">4</div>
+                    <div class="course-info">
+                        <div class="course-name">管理学思想史</div>
+                        <div class="course-teacher">陈宏辉</div>
+                        <div class="course-meta">
+                            <div class="meta-item">⭐ 评分：9.5/10</div>
+                            <div class="meta-item">📚 特色：启发式教学，案例出色</div>
+                            <div class="meta-item">✅ 考试：期末考查</div>
+                            <div class="meta-item">🌟 评价：条理清晰，生动有趣，多次获评教学评估满分</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ranking-item">
+                    <div class="rank-number">5</div>
+                    <div class="course-info">
+                        <div class="course-name">数字时代的营销突围</div>
+                        <div class="course-teacher">何云</div>
+                        <div class="course-meta">
+                            <div class="meta-item">⭐ 评分：9.4/10</div>
+                            <div class="meta-item">📚 特色：案例新颖，讨论深入</div>
+                            <div class="meta-item">✅ 考试：无</div>
+                            <div class="meta-item">🌟 评价：理论+实践结合，观点前沿</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 考核难易排行榜 -->
+        <div class="ranking-section">
+            <h2 class="ranking-title">📝 课程考核难易排行榜</h2>
+            <div class="ranking-list">
+                <!-- 无考试类 -->
+                <div class="ranking-item">
+                    <div class="rank-number">1</div>
+                    <div class="course-info">
+                        <div class="course-name">企业风险管理</div>
+                        <div class="course-teacher">曹春方</div>
+                        <div class="course-meta">
+                            <div class="meta-item">📌 类型：无考试</div>
+                            <div class="meta-item">📝 作业：无</div>
+                            <div class="meta-item">💯 给分：高</div>
+                            <div class="meta-item">🌟 评价：宝藏课程，轻松易过</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ranking-item">
+                    <div class="rank-number">2</div>
+                    <div class="course-info">
+                        <div class="course-name">幸福心理学</div>
+                        <div class="course-teacher">王永丽</div>
+                        <div class="course-meta">
+                            <div class="meta-item">📌 类型：无考试</div>
+                            <div class="meta-item">📝 作业：仅个人作业（记录幸福小事）</div>
+                            <div class="meta-item">💯 给分：友好</div>
+                            <div class="meta-item">🌟 评价：无小组作业，压力小</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ranking-item">
+                    <div class="rank-number">3</div>
+                    <div class="course-info">
+                        <div class="course-name">宏观经济分析</div>
+                        <div class="course-teacher">彭方平</div>
+                        <div class="course-meta">
+                            <div class="meta-item">📌 类型：无考试</div>
+                            <div class="meta-item">📝 作业：1000字个人文章</div>
+                            <div class="meta-item">💯 给分：高</div>
+                            <div class="meta-item">🌟 评价：作业难度低，易完成</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ranking-item">
+                    <div class="rank-number">4</div>
+                    <div class="course-info">
+                        <div class="course-name">数字时代的营销突围</div>
+                        <div class="course-teacher">何云</div>
+                        <div class="course-meta">
+                            <div class="meta-item">📌 类型：无考试</div>
+                            <div class="meta-item">📝 作业：个人方案+小组案例展示</div>
+                            <div class="meta-item">💯 给分：中等</div>
+                            <div class="meta-item">🌟 评价：案例新颖，讨论深入</div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 开卷考试类 -->
+                <div class="ranking-item">
+                    <div class="rank-number">5</div>
+                    <div class="course-info">
+                        <div class="course-name">采购与供应链管理</div>
+                        <div class="course-teacher">宋海清</div>
+                        <div class="course-meta">
+                            <div class="meta-item">📌 类型：开卷考试</div>
+                            <div class="meta-item">📝 作业：平时成绩20%</div>
+                            <div class="meta-item">💯 给分：中等</div>
+                            <div class="meta-item">🌟 评价：难度低，开卷易通过</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ranking-item">
+                    <div class="rank-number">6</div>
+                    <div class="course-info">
+                        <div class="course-name">管理模型与优化</div>
+                        <div class="course-teacher">宋海清</div>
+                        <div class="course-meta">
+                            <div class="meta-item">📌 类型：开卷考试</div>
+                            <div class="meta-item">📝 作业：平时成绩20%</div>
+                            <div class="meta-item">💯 给分：中等</div>
+                            <div class="meta-item">🌟 评价：含建模计算+叙述题</div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 闭卷考试类 -->
+                <div class="ranking-item">
+                    <div class="rank-number">7</div>
+                    <div class="course-info">
+                        <div class="course-name">新创企业成长战略</div>
+                        <div class="course-teacher">Mazhar Islam</div>
+                        <div class="course-meta">
+                            <div class="meta-item">📌 类型：闭卷考试</div>
+                            <div class="meta-item">📝 作业：案例分析+present</div>
+                            <div class="meta-item">💯 给分：高</div>
+                            <div class="meta-item">🌟 评价：含选择+计算题，难度较高</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 搜索功能实现
+        const searchInput = document.getElementById('search-input');
+        const searchBtn = document.getElementById('search-btn');
+        const rankingItems = document.querySelectorAll('.ranking-item');
+
+        function searchCourses() {
+            const keyword = searchInput.value.toLowerCase().trim();
+            if (!keyword) {
+                rankingItems.forEach(item => item.style.display = 'flex');
+                return;
+            }
+
+            rankingItems.forEach(item => {
+                const courseText = item.textContent.toLowerCase();
+                if (courseText.includes(keyword)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        searchBtn.addEventListener('click', searchCourses);
+        searchInput.addEventListener('keyup', (e) => {
+            if (e.key === 'Enter') searchCourses();
+        });
+
+        // 标签点击功能
+        const tags = document.querySelectorAll('.tag');
+        tags.forEach(tag => {
+            tag.addEventListener('click', () => {
+                tags.forEach(t => t.classList.remove('active'));
+                tag.classList.add('active');
+                const tagText = tag.textContent.toLowerCase();
+                
+                if (tagText === '全部课程') {
+                    rankingItems.forEach(item => item.style.display = 'flex');
+                    return;
+                }
+
+                rankingItems.forEach(item => {
+                    const courseText = item.textContent.toLowerCase();
+                    if (courseText.includes(tagText)) {
+                        item.style.display = 'flex';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
